@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 
 test.describe('404 Error Pages', () => {
-  test.beforeEach(async ({ page }, testInfo) => {
+  test.beforeEach(async ({}, testInfo) => {
     // Skip mobile tests for desktop-specific features
     test.skip(testInfo.project.name === 'mobile', 'Desktop tests only');
   });

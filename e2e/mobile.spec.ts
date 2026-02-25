@@ -65,13 +65,14 @@ test.describe('Mobile', () => {
   });
 
   test('모바일에서 옵션 패널이 작동해야 함', async ({ page }) => {
-    // Count combobox 클릭
-    await page.click('[role="combobox"]');
+    // Count combobox 클릭 (aria-label로 정확히 선택)
+    const countSelect = page.locator('[aria-label="UUID 생성 개수"]');
+    await countSelect.click();
 
     // 옵션 선택
     await page.click('[role="option"]:has-text("10")');
 
     // combobox에 10이 표시되어야 함
-    await expect(page.locator('[role="combobox"]')).toHaveText('10');
+    await expect(countSelect).toHaveText('10');
   });
 });

@@ -37,8 +37,8 @@ test.describe('UUID Generator', () => {
     // 클립보드 권한 부여
     await context.grantPermissions(['clipboard-read', 'clipboard-write']);
 
-    // 아이콘 복사 버튼 (aria-label로 식별)
-    const copyBtn = page.locator('button[aria-label="전체 복사"]');
+    // 아이콘 복사 버튼 (aria-label로 식별) - 영어 페이지이므로 "Copy all UUIDs"
+    const copyBtn = page.locator('button[aria-label="Copy all UUIDs"]');
     await copyBtn.click();
 
     // 복사 성공 시 버튼 배경색이 accent-mint로 변경됨 (bg-accent-mint 클래스)
@@ -66,8 +66,8 @@ test.describe('UUID Generator', () => {
   test('개별 UUID 클릭 시 해당 UUID만 복사', async ({ page, context }) => {
     await context.grantPermissions(['clipboard-read', 'clipboard-write']);
 
-    // Count를 5로 설정하여 여러 UUID 생성
-    await page.click('[role="combobox"]');
+    // Count를 5로 설정하여 여러 UUID 생성 (aria-label로 정확히 선택)
+    await page.click('[aria-label="UUID 생성 개수"]');
     await page.click('[role="option"]:has-text("5")');
 
     // 생성

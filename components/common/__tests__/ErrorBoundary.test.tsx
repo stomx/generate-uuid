@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { ErrorBoundary } from '../ErrorBoundary';
 
@@ -67,7 +67,7 @@ describe('ErrorBoundary', () => {
 
   it('에러 메시지가 없을 때 기본 메시지가 표시되어야 함', () => {
     // 에러 메시지가 없는 에러를 발생시키는 컴포넌트
-    function ThrowEmptyError() {
+    function ThrowEmptyError(): React.ReactNode {
       throw new Error();
     }
 

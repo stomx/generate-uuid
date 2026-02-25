@@ -31,6 +31,16 @@ export interface Translations {
     deleteAll: string;
   };
 
+  // Accessibility labels
+  a11y: {
+    copyAll: string;
+    copyUuid: string;
+    generatedUuid: string;
+    uuidCopied: string;
+    uuidIndexCopied: string;
+    copyFailed: string;
+  };
+
   // Generator
   generator: {
     title: string;
@@ -127,6 +137,14 @@ export const translations: Record<Locale, Translations> = {
       clearAll: 'Clear All',
       delete: 'Delete',
       deleteAll: 'Delete All',
+    },
+    a11y: {
+      copyAll: 'Copy all UUIDs',
+      copyUuid: 'Copy UUID',
+      generatedUuid: 'Generated UUID',
+      uuidCopied: 'UUID copied to clipboard',
+      uuidIndexCopied: 'UUID {index} copied',
+      copyFailed: 'Copy failed. Please select and copy manually.',
     },
     generator: {
       title: 'UUID Generator',
@@ -239,6 +257,14 @@ export const translations: Record<Locale, Translations> = {
       delete: '삭제',
       deleteAll: '전체 삭제',
     },
+    a11y: {
+      copyAll: '전체 UUID 복사',
+      copyUuid: 'UUID 복사',
+      generatedUuid: '생성된 UUID',
+      uuidCopied: 'UUID가 클립보드에 복사되었습니다',
+      uuidIndexCopied: 'UUID {index}이(가) 복사되었습니다',
+      copyFailed: '복사에 실패했습니다. 직접 선택하여 복사해주세요.',
+    },
     generator: {
       title: 'UUID 생성기',
       options: '옵션',
@@ -335,10 +361,10 @@ export function t(locale: Locale, key: string): string {
   const trans = getTranslations(locale);
   const keys = key.split('.');
 
-  let value: any = trans;
+  let value: unknown = trans;
   for (const k of keys) {
     if (value && typeof value === 'object' && k in value) {
-      value = value[k];
+      value = (value as Record<string, unknown>)[k];
     } else {
       return key; // Return key if translation not found
     }

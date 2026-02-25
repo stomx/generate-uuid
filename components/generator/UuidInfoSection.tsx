@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, memo } from 'react';
 import type { SupportedUuidVersion } from '@/types/uuid';
 import type { Locale } from '@/lib/i18n';
 import { getTranslations } from '@/lib/i18n/translations';
@@ -10,15 +10,38 @@ interface UuidInfoSectionProps {
   lang: Locale;
 }
 
-export function UuidInfoSection({ version, lang }: UuidInfoSectionProps) {
+// 버전별 번역 키 매핑 (타입 안전)
+const VERSION_INFO_MAP = {
+  v1: {
+    about: 'aboutV1',
+    desc: 'descV1',
+    features: 'featuresV1',
+    useCases: 'useCasesV1',
+  },
+  v4: {
+    about: 'aboutV4',
+    desc: 'descV4',
+    features: 'featuresV4',
+    useCases: 'useCasesV4',
+  },
+  v7: {
+    about: 'aboutV7',
+    desc: 'descV7',
+    features: 'featuresV7',
+    useCases: 'useCasesV7',
+  },
+} as const;
+
+export const UuidInfoSection = memo(function UuidInfoSection({ version, lang }: UuidInfoSectionProps) {
   const [isExpanded, setIsExpanded] = useState(false);
   const t = getTranslations(lang);
 
-  const versionKey = version.toUpperCase() as 'V1' | 'V4' | 'V7';
-  const aboutTitle = t.uuidInfo[`about${versionKey}` as keyof typeof t.uuidInfo] as string;
-  const description = t.uuidInfo[`desc${versionKey}` as keyof typeof t.uuidInfo] as string;
-  const features = t.uuidInfo[`features${versionKey}` as keyof typeof t.uuidInfo] as string[];
-  const useCases = t.uuidInfo[`useCases${versionKey}` as keyof typeof t.uuidInfo] as string[];
+  // 타입 안전한 버전별 콘텐츠 접근
+  const versionInfo = VERSION_INFO_MAP[version];
+  const aboutTitle = t.uuidInfo[versionInfo.about];
+  const description = t.uuidInfo[versionInfo.desc];
+  const features = t.uuidInfo[versionInfo.features];
+  const useCases = t.uuidInfo[versionInfo.useCases];
 
   return (
     <section className="border border-border-subtle bg-bg-surface">
@@ -94,4 +117,4 @@ export function UuidInfoSection({ version, lang }: UuidInfoSectionProps) {
       </div>
     </section>
   );
-}
+});

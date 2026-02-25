@@ -3,7 +3,7 @@
 import { useEffect, ReactNode } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { Card } from '@/components/ui';
+import { Card } from '@/components/ui/Card';
 import { TabNav, ThemeToggle, ErrorBoundary, LanguageSelect } from '@/components/common';
 import type { TabId } from '@/components/common';
 import { getTranslations } from '@/lib/i18n/translations';

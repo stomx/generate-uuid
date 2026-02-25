@@ -1,5 +1,6 @@
 'use client';
 
+import { memo } from 'react';
 import type { UuidOptions } from '@/types/uuid';
 import {
   Select,
@@ -7,8 +8,8 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-  Checkbox,
-} from '@/components/ui';
+} from '@/components/ui/Select';
+import { Checkbox } from '@/components/ui/Checkbox';
 
 interface OptionsPanelProps {
   options: UuidOptions;
@@ -17,7 +18,7 @@ interface OptionsPanelProps {
 
 const COUNT_OPTIONS = [1, 5, 10, 20, 50, 100];
 
-export function OptionsPanel({ options, onChange }: OptionsPanelProps) {
+export const OptionsPanel = memo(function OptionsPanel({ options, onChange }: OptionsPanelProps) {
   return (
     <div className="flex items-center gap-x-4 sm:gap-x-6">
       {/* Count selector */}
@@ -73,4 +74,4 @@ export function OptionsPanel({ options, onChange }: OptionsPanelProps) {
       </label>
     </div>
   );
-}
+});

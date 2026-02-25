@@ -44,24 +44,24 @@ function AnalyticsScriptsInner() {
 
   return (
     <>
-      {/* Google Tag Manager */}
+      {/* Google Tag Manager - lazyOnload로 초기 로드 성능 개선 */}
       <Script
         id="gtm-init"
-        strategy="afterInteractive"
+        strategy="lazyOnload"
         dangerouslySetInnerHTML={{
           __html: `(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-WWD73RTG');`,
         }}
       />
 
-      {/* Google Analytics 4 */}
+      {/* Google Analytics 4 - lazyOnload로 초기 로드 성능 개선 */}
       <Script
         id="ga-script"
-        strategy="afterInteractive"
+        strategy="lazyOnload"
         src="https://www.googletagmanager.com/gtag/js?id=G-R1Y8SQSKY0"
       />
       <Script
         id="ga-init"
-        strategy="afterInteractive"
+        strategy="lazyOnload"
         dangerouslySetInnerHTML={{
           __html: `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-R1Y8SQSKY0');`,
         }}

@@ -1,5 +1,6 @@
 'use client';
 
+import { memo } from 'react';
 import type { SupportedUuidVersion } from '@/types/uuid';
 
 interface Version {
@@ -20,7 +21,7 @@ interface VersionSelectorProps {
   onChange: (version: SupportedUuidVersion) => void;
 }
 
-export function VersionSelector({ selected, onChange }: VersionSelectorProps) {
+export const VersionSelector = memo(function VersionSelector({ selected, onChange }: VersionSelectorProps) {
   return (
     <div role="radiogroup" aria-label="UUID 버전 선택" className="flex gap-1.5 sm:gap-2 p-1 sm:p-1.5 -m-1 sm:-m-1.5">
       {VERSIONS.map((version) => {
@@ -94,4 +95,4 @@ export function VersionSelector({ selected, onChange }: VersionSelectorProps) {
       })}
     </div>
   );
-}
+});

@@ -94,7 +94,7 @@ describe('ThemeToggle', () => {
 
     expect(screen.getByRole('button')).toHaveAttribute(
       'aria-label',
-      '시스템 설정 사용 중 - 라이트 모드로 전환'
+      'SYS - System theme'
     );
   });
 
@@ -110,7 +110,7 @@ describe('ThemeToggle', () => {
 
     expect(screen.getByRole('button')).toHaveAttribute(
       'aria-label',
-      '라이트 모드 - 다크 모드로 전환'
+      'LT - Light theme'
     );
   });
 
@@ -126,7 +126,7 @@ describe('ThemeToggle', () => {
 
     expect(screen.getByRole('button')).toHaveAttribute(
       'aria-label',
-      '다크 모드 - 시스템 설정으로 전환'
+      'DK - Dark theme'
     );
   });
 });

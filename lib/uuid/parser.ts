@@ -108,8 +108,15 @@ export function formatParsedUuid(parsed: ParsedUuid): Record<string, string> {
  * 노드 ID를 MAC 주소 형식으로 포맷팅
  */
 function formatNodeId(node: string): string {
+  // 유효성 검증: 노드 ID는 12자리 16진수여야 함
+  if (!node || node.length < 2) {
+    return node || '';
+  }
+
   const formatted = node.match(/.{2}/g)?.join(':') ?? node;
-  const isRandom = (parseInt(node.slice(0, 2), 16) & 0x01) === 1;
+  const firstByte = parseInt(node.slice(0, 2), 16);
+  // NaN 체크 추가
+  const isRandom = !isNaN(firstByte) && (firstByte & 0x01) === 1;
   return `${formatted} ${isRandom ? '(랜덤)' : '(MAC)'}`;
 }
 

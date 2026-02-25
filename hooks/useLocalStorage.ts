@@ -9,6 +9,7 @@ function createLocalStorageStore<T>(key: string, initialValue: T) {
   let listeners: Array<() => void> = [];
   let cachedValue: T = initialValue;
   let isInitialized = false;
+  let isStorageListenerAttached = false;
 
   // localStorage에서 초기값 로드
   const initializeFromStorage = () => {
@@ -24,6 +25,19 @@ function createLocalStorageStore<T>(key: string, initialValue: T) {
     }
   };
 
+  // 다른 탭에서의 변경 감지 (스토어당 1회만 등록)
+  const handleStorageChange = (e: StorageEvent) => {
+    if (e.key === key) {
+      try {
+        const newValue = e.newValue ? JSON.parse(e.newValue) : initialValue;
+        cachedValue = newValue;
+      } catch {
+        cachedValue = initialValue;
+      }
+      listeners.forEach((l) => l());
+    }
+  };
+
   const getSnapshot = (): T => {
     initializeFromStorage();
     return cachedValue;
@@ -34,24 +48,19 @@ function createLocalStorageStore<T>(key: string, initialValue: T) {
   const subscribe = (listener: () => void) => {
     listeners.push(listener);
 
-    // 다른 탭에서의 변경 감지
-    const handleStorageChange = (e: StorageEvent) => {
-      if (e.key === key) {
-        try {
-          const newValue = e.newValue ? JSON.parse(e.newValue) : initialValue;
-          cachedValue = newValue;
-        } catch {
-          cachedValue = initialValue;
-        }
-        listeners.forEach((l) => l());
-      }
-    };
-
-    window.addEventListener('storage', handleStorageChange);
+    // storage 이벤트 리스너는 스토어당 1회만 등록
+    if (!isStorageListenerAttached && typeof window !== 'undefined') {
+      window.addEventListener('storage', handleStorageChange);
+      isStorageListenerAttached = true;
+    }
 
     return () => {
       listeners = listeners.filter((l) => l !== listener);
-      window.removeEventListener('storage', handleStorageChange);
+      // 모든 리스너가 제거되면 storage 이벤트 리스너도 제거
+      if (listeners.length === 0 && isStorageListenerAttached) {
+        window.removeEventListener('storage', handleStorageChange);
+        isStorageListenerAttached = false;
+      }
     };
   };
 

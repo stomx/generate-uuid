@@ -278,3 +278,9 @@ body {
 @utility glow-amber {
   box-shadow: var(--glow-amber);
 }
+
+/* History list item rendering optimization (content-visibility) */
+@utility history-item {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 80px;
+}

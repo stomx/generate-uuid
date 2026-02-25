@@ -1,13 +1,44 @@
 'use client';
 
 import { useState, useCallback, useRef, useEffect } from 'react';
-import { Input, Button, Card } from '@/components/ui';
+import { Input } from '@/components/ui/Input';
+import { Button } from '@/components/ui/Button';
+import { Card } from '@/components/ui/Card';
 import { validateUuid } from '@/lib/uuid';
 import { useSessionStorage } from '@/hooks';
 import { copyToClipboard } from '@/lib/utils/clipboard';
 import type { ValidationResult, ValidationHistoryItem } from '@/types/uuid';
 
 const MAX_HISTORY = 20;
+
+// 정적 JSX 호이스팅 (rendering-hoist-jsx)
+const AcceptedFormatsCard = (
+  <Card className="p-3 sm:p-4">
+    <div className="flex items-center gap-2 mb-2 sm:mb-3">
+      <span className="text-text-muted font-mono text-[10px] sm:text-xs">{'// ACCEPTED_FORMATS'}</span>
+    </div>
+    <div className="space-y-1 font-mono text-[10px] sm:text-xs text-text-secondary overflow-x-auto">
+      <div className="flex items-center gap-2">
+        <span className="text-accent-mint w-3 sm:w-4 shrink-0">→</span>
+        <code className="whitespace-nowrap">550e8400-e29b-41d4-a716-446655440000</code>
+      </div>
+      <div className="flex items-center gap-2">
+        <span className="text-accent-mint w-3 sm:w-4 shrink-0">→</span>
+        <code className="whitespace-nowrap">550e8400e29b41d4a716446655440000</code>
+      </div>
+      <div className="flex items-center gap-2">
+        <span className="text-accent-mint w-3 sm:w-4 shrink-0">→</span>
+        <code className="whitespace-nowrap">{'{550e8400-e29b-...}'}</code>
+        <span className="hidden sm:inline text-text-muted/50">(braced)</span>
+      </div>
+      <div className="flex items-center gap-2">
+        <span className="text-accent-mint w-3 sm:w-4 shrink-0">→</span>
+        <code className="whitespace-nowrap">urn:uuid:550e84...</code>
+        <span className="hidden sm:inline text-text-muted/50">(URN)</span>
+      </div>
+    </div>
+  </Card>
+);
 
 export function UuidValidator() {
   const [input, setInput] = useState('');
@@ -24,23 +55,26 @@ export function UuidValidator() {
     return () => clearTimeout(timer);
   }, []);
 
-  // 히스토리에 추가
+  // 히스토리에 추가 (history 의존성 제거 - prev 파라미터 활용)
   const addToHistory = useCallback((inputValue: string, validationResult: ValidationResult) => {
     const trimmedInput = inputValue.trim();
-    // 동일한 입력이 최근에 있으면 추가하지 않음
-    if (history.length > 0 && history[0].input === trimmedInput) {
-      return;
-    }
 
-    const newItem: ValidationHistoryItem = {
-      id: crypto.randomUUID(),
-      input: trimmedInput,
-      result: validationResult,
-      createdAt: new Date().toISOString(),
-    };
+    setHistory((prev) => {
+      // 동일한 입력이 최근에 있으면 추가하지 않음
+      if (prev.length > 0 && prev[0].input === trimmedInput) {
+        return prev;
+      }
 
-    setHistory((prev) => [newItem, ...prev].slice(0, MAX_HISTORY));
-  }, [history, setHistory]);
+      const newItem: ValidationHistoryItem = {
+        id: crypto.randomUUID(),
+        input: trimmedInput,
+        result: validationResult,
+        createdAt: new Date().toISOString(),
+      };
+
+      return [newItem, ...prev].slice(0, MAX_HISTORY);
+    });
+  }, [setHistory]);
 
   // 히스토리 복사
   const handleCopyFromHistory = async (item: ValidationHistoryItem) => {
@@ -189,32 +223,8 @@ export function UuidValidator() {
         </div>
       )}
 
-      {/* 허용 포맷 안내 */}
-      <Card className="p-3 sm:p-4">
-        <div className="flex items-center gap-2 mb-2 sm:mb-3">
-          <span className="text-text-muted font-mono text-[10px] sm:text-xs">{'// ACCEPTED_FORMATS'}</span>
-        </div>
-        <div className="space-y-1 font-mono text-[10px] sm:text-xs text-text-secondary overflow-x-auto">
-          <div className="flex items-center gap-2">
-            <span className="text-accent-mint w-3 sm:w-4 shrink-0">→</span>
-            <code className="whitespace-nowrap">550e8400-e29b-41d4-a716-446655440000</code>
-          </div>
-          <div className="flex items-center gap-2">
-            <span className="text-accent-mint w-3 sm:w-4 shrink-0">→</span>
-            <code className="whitespace-nowrap">550e8400e29b41d4a716446655440000</code>
-          </div>
-          <div className="flex items-center gap-2">
-            <span className="text-accent-mint w-3 sm:w-4 shrink-0">→</span>
-            <code className="whitespace-nowrap">{'{550e8400-e29b-...}'}</code>
-            <span className="hidden sm:inline text-text-muted/50">(braced)</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <span className="text-accent-mint w-3 sm:w-4 shrink-0">→</span>
-            <code className="whitespace-nowrap">urn:uuid:550e84...</code>
-            <span className="hidden sm:inline text-text-muted/50">(URN)</span>
-          </div>
-        </div>
-      </Card>
+      {/* 허용 포맷 안내 (호이스팅된 정적 JSX) */}
+      {AcceptedFormatsCard}
 
       {/* 검증 히스토리 */}
       <div className="mt-3 sm:mt-4">
@@ -248,7 +258,7 @@ export function UuidValidator() {
             history.map((item) => (
               <div
                 key={item.id}
-                className="border border-border-subtle bg-bg-surface animate-fade-in"
+                className="border border-border-subtle bg-bg-surface animate-fade-in history-item"
               >
                 {/* 상태 헤더 */}
                 <div className={`

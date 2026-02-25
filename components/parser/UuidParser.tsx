@@ -1,13 +1,57 @@
 'use client';
 
 import { useState, useCallback, useRef, useEffect } from 'react';
-import { Input, Button, Card } from '@/components/ui';
+import { Input } from '@/components/ui/Input';
+import { Button } from '@/components/ui/Button';
+import { Card } from '@/components/ui/Card';
 import { parseUuid, formatParsedUuid, validateUuid } from '@/lib/uuid';
 import { useSessionStorage } from '@/hooks';
 import { copyToClipboard } from '@/lib/utils/clipboard';
 import type { ParseHistoryItem, ParsedUuid } from '@/types/uuid';
 
 const MAX_HISTORY = 20;
+
+// 정적 JSX 호이스팅 (rendering-hoist-jsx)
+const SupportedVersionsCard = (
+  <Card className="p-3 sm:p-4">
+    <div className="flex items-center gap-2 mb-2 sm:mb-3">
+      <span className="text-text-muted font-mono text-[10px] sm:text-xs">{'// SUPPORTED_VERSIONS'}</span>
+    </div>
+    <div className="space-y-2 font-mono text-[10px] sm:text-xs">
+      <div className="flex items-start gap-2 sm:gap-3">
+        <span className="px-1 sm:px-1.5 py-0.5 bg-accent-cyan/10 border border-accent-cyan/30 text-accent-cyan shrink-0">
+          V1
+        </span>
+        <span className="text-text-secondary">
+          <span className="sm:hidden">타임스탬프, 노드 ID</span>
+          <span className="hidden sm:inline">타임스탬프, 클럭 시퀀스, 노드 ID 추출</span>
+        </span>
+      </div>
+      <div className="flex items-start gap-2 sm:gap-3">
+        <span className="px-1 sm:px-1.5 py-0.5 bg-accent-cyan/10 border border-accent-cyan/30 text-accent-cyan shrink-0">
+          V4
+        </span>
+        <span className="text-text-secondary">
+          <span className="sm:hidden">랜덤 비트 표시</span>
+          <span className="hidden sm:inline">랜덤 비트 표시 (추출 가능한 정보 없음)</span>
+        </span>
+      </div>
+      <div className="flex items-start gap-2 sm:gap-3">
+        <span className="px-1 sm:px-1.5 py-0.5 bg-accent-cyan/10 border border-accent-cyan/30 text-accent-cyan shrink-0">
+          V7
+        </span>
+        <span className="text-text-secondary">
+          Unix 타임스탬프 추출
+        </span>
+      </div>
+      <div className="flex items-start gap-2 sm:gap-3 mt-2 sm:mt-3 pt-2 sm:pt-3 border-t border-border-subtle">
+        <span className="text-text-muted">
+          v3, v5, v6 등 - 검증만 가능
+        </span>
+      </div>
+    </div>
+  </Card>
+);
 
 export function UuidParser() {
   const [input, setInput] = useState('');
@@ -25,7 +69,7 @@ export function UuidParser() {
     return () => clearTimeout(timer);
   }, []);
 
-  // 히스토리에 추가
+  // 히스토리에 추가 (history 의존성 제거 - prev 파라미터 활용)
   const addToHistory = useCallback((
     inputValue: string,
     result: ParsedUuid | null,
@@ -33,22 +77,25 @@ export function UuidParser() {
     errorMsg: string | null
   ) => {
     const trimmedInput = inputValue.trim();
-    // 동일한 입력이 최근에 있으면 추가하지 않음
-    if (history.length > 0 && history[0].input === trimmedInput) {
-      return;
-    }
 
-    const newItem: ParseHistoryItem = {
-      id: crypto.randomUUID(),
-      input: trimmedInput,
-      result,
-      formatted: formattedResult,
-      error: errorMsg,
-      createdAt: new Date().toISOString(),
-    };
+    setHistory((prev) => {
+      // 동일한 입력이 최근에 있으면 추가하지 않음
+      if (prev.length > 0 && prev[0].input === trimmedInput) {
+        return prev;
+      }
 
-    setHistory((prev) => [newItem, ...prev].slice(0, MAX_HISTORY));
-  }, [history, setHistory]);
+      const newItem: ParseHistoryItem = {
+        id: crypto.randomUUID(),
+        input: trimmedInput,
+        result,
+        formatted: formattedResult,
+        error: errorMsg,
+        createdAt: new Date().toISOString(),
+      };
+
+      return [newItem, ...prev].slice(0, MAX_HISTORY);
+    });
+  }, [setHistory]);
 
   // 히스토리 복사
   const handleCopyFromHistory = async (item: ParseHistoryItem) => {
@@ -198,45 +245,8 @@ export function UuidParser() {
         </div>
       )}
 
-      {/* 지원 버전 안내 */}
-      <Card className="p-3 sm:p-4">
-        <div className="flex items-center gap-2 mb-2 sm:mb-3">
-          <span className="text-text-muted font-mono text-[10px] sm:text-xs">{'// SUPPORTED_VERSIONS'}</span>
-        </div>
-        <div className="space-y-2 font-mono text-[10px] sm:text-xs">
-          <div className="flex items-start gap-2 sm:gap-3">
-            <span className="px-1 sm:px-1.5 py-0.5 bg-accent-cyan/10 border border-accent-cyan/30 text-accent-cyan shrink-0">
-              V1
-            </span>
-            <span className="text-text-secondary">
-              <span className="sm:hidden">타임스탬프, 노드 ID</span>
-              <span className="hidden sm:inline">타임스탬프, 클럭 시퀀스, 노드 ID 추출</span>
-            </span>
-          </div>
-          <div className="flex items-start gap-2 sm:gap-3">
-            <span className="px-1 sm:px-1.5 py-0.5 bg-accent-cyan/10 border border-accent-cyan/30 text-accent-cyan shrink-0">
-              V4
-            </span>
-            <span className="text-text-secondary">
-              <span className="sm:hidden">랜덤 비트 표시</span>
-              <span className="hidden sm:inline">랜덤 비트 표시 (추출 가능한 정보 없음)</span>
-            </span>
-          </div>
-          <div className="flex items-start gap-2 sm:gap-3">
-            <span className="px-1 sm:px-1.5 py-0.5 bg-accent-cyan/10 border border-accent-cyan/30 text-accent-cyan shrink-0">
-              V7
-            </span>
-            <span className="text-text-secondary">
-              Unix 타임스탬프 추출
-            </span>
-          </div>
-          <div className="flex items-start gap-2 sm:gap-3 mt-2 sm:mt-3 pt-2 sm:pt-3 border-t border-border-subtle">
-            <span className="text-text-muted">
-              v3, v5, v6 등 - 검증만 가능
-            </span>
-          </div>
-        </div>
-      </Card>
+      {/* 지원 버전 안내 (호이스팅된 정적 JSX) */}
+      {SupportedVersionsCard}
 
       {/* 파싱 히스토리 */}
       <div className="mt-3 sm:mt-4">
@@ -270,7 +280,7 @@ export function UuidParser() {
             history.map((item) => (
               <div
                 key={item.id}
-                className="border border-border-subtle bg-bg-surface animate-fade-in"
+                className="border border-border-subtle bg-bg-surface animate-fade-in history-item"
               >
                 {/* 상태 헤더 */}
                 <div className={`

@@ -13,7 +13,7 @@ test.describe('Page Routing', () => {
   test('/generate/v7 접속 시 V7 버전이 선택됨', async ({ page }) => {
     await page.goto('/generate/v7');
     await expect(page.locator('text=output.v7')).toBeVisible();
-    await expect(page.locator('button:has-text("V7")')).toHaveAttribute(
+    await expect(page.locator('[data-testid="version-v7"]')).toHaveAttribute(
       'aria-checked',
       'true'
     );
@@ -22,7 +22,7 @@ test.describe('Page Routing', () => {
   test('/generate/v4 접속 시 V4 버전이 선택됨', async ({ page }) => {
     await page.goto('/generate/v4');
     await expect(page.locator('text=output.v4')).toBeVisible();
-    await expect(page.locator('button:has-text("V4")')).toHaveAttribute(
+    await expect(page.locator('[data-testid="version-v4"]')).toHaveAttribute(
       'aria-checked',
       'true'
     );
@@ -31,7 +31,7 @@ test.describe('Page Routing', () => {
   test('/generate/v1 접속 시 V1 버전이 선택됨', async ({ page }) => {
     await page.goto('/generate/v1');
     await expect(page.locator('text=output.v1')).toBeVisible();
-    await expect(page.locator('button:has-text("V1")')).toHaveAttribute(
+    await expect(page.locator('[data-testid="version-v1"]')).toHaveAttribute(
       'aria-checked',
       'true'
     );

@@ -57,8 +57,8 @@ describe('UuidGenerator', () => {
 
   it('복사 버튼이 있어야 함', () => {
     render(<UuidGenerator />);
-    // 아이콘 복사 버튼 (aria-label로 식별)
-    expect(screen.getByLabelText('전체 복사')).toBeInTheDocument();
+    // 아이콘 복사 버튼 (aria-label로 식별) - 기본 lang='en'
+    expect(screen.getByLabelText('Copy all UUIDs')).toBeInTheDocument();
   });
 
   it('생성 버튼이 있어야 함', () => {
@@ -94,8 +94,8 @@ describe('UuidGenerator', () => {
       expect(screen.getByTestId('uuid-display').textContent).toBeTruthy();
     });
 
-    // 아이콘 복사 버튼 (aria-label로 식별)
-    const copyBtn = screen.getByLabelText('전체 복사');
+    // 아이콘 복사 버튼 (aria-label로 식별) - 기본 lang='en'
+    const copyBtn = screen.getByLabelText('Copy all UUIDs');
     fireEvent.click(copyBtn);
 
     await waitFor(() => {
