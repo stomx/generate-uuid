@@ -69,21 +69,21 @@ export function UuidGenerator({ initialVersion, lang = 'en' }: UuidGeneratorProp
       }
 
       // Option(Mac)/Alt(Windows) 조합 필요
+      // Mac Option은 e.key를 다른 글자로 바꾸므로(Option+Q → 'œ', Option+E → 'Dead') 물리 키 e.code로 비교
       if (e.altKey) {
-        const key = e.key.toLowerCase();
-        if (key === 'q') {
+        if (e.code === 'KeyQ') {
           e.preventDefault();
           handleVersionChange('v1');
         }
-        if (key === 'w') {
+        if (e.code === 'KeyW') {
           e.preventDefault();
           handleVersionChange('v4');
         }
-        if (key === 'e') {
+        if (e.code === 'KeyE') {
           e.preventDefault();
           handleVersionChange('v7');
         }
-        if (key === 'n') {
+        if (e.code === 'KeyN') {
           e.preventDefault();
           generate();
         }

@@ -34,16 +34,17 @@ export function LangLayoutClient({ children, lang }: { children: ReactNode; lang
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       // Option(Mac)/Alt(Windows) + 숫자로 탭 전환
+      // Mac Option은 e.key를 다른 글자로 바꾸므로(Option+1 → '¡') 물리 키 e.code로 비교
       if (e.altKey) {
-        if (e.key === '1') {
+        if (e.code === 'Digit1') {
           e.preventDefault();
           router.push(`${langPrefix}/generate/v7`);
         }
-        if (e.key === '2') {
+        if (e.code === 'Digit2') {
           e.preventDefault();
           router.push(`${langPrefix}/validate`);
         }
-        if (e.key === '3') {
+        if (e.code === 'Digit3') {
           e.preventDefault();
           router.push(`${langPrefix}/parse`);
         }

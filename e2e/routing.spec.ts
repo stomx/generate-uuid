@@ -157,6 +157,54 @@ test.describe('Keyboard Navigation Updates URL', () => {
   });
 });
 
+// macOS Option 키는 e.key를 다른 글자로 바꾼다(Option+Q → "œ", Option+1 → "¡", Option+E·N → "Dead").
+// Playwright는 이 자판 동작을 흉내 내지 않으므로 Mac에서 나오는 keydown 이벤트를 직접 보낸다.
+test.describe('Mac Option Shortcuts (e.code)', () => {
+  test.beforeEach(async ({}, testInfo) => {
+    test.skip(testInfo.project.name === 'mobile', 'Desktop tests only');
+  });
+
+  const pressMacOption = (page: import('@playwright/test').Page, key: string, code: string) =>
+    page.evaluate(
+      ([k, c]) => {
+        window.dispatchEvent(new KeyboardEvent('keydown', { key: k, code: c, altKey: true, bubbles: true }));
+      },
+      [key, code]
+    );
+
+  test('Option+2·3·1로 탭 이동', async ({ page }) => {
+    await page.goto('/generate/v7');
+    await expect(page.locator('#panel-generator')).toBeVisible();
+    await pressMacOption(page, '™', 'Digit2');
+    await expect(page).toHaveURL(/\/validate/);
+    await pressMacOption(page, '£', 'Digit3');
+    await expect(page).toHaveURL(/\/parse/);
+    await pressMacOption(page, '¡', 'Digit1');
+    await expect(page).toHaveURL(/\/generate\/v7/);
+  });
+
+  test('Option+Q·W·E로 버전 변경', async ({ page }) => {
+    await page.goto('/generate/v7');
+    await expect(page.locator('#panel-generator')).toBeVisible();
+    await pressMacOption(page, 'œ', 'KeyQ');
+    await expect(page).toHaveURL(/\/generate\/v1/);
+    await pressMacOption(page, '∑', 'KeyW');
+    await expect(page).toHaveURL(/\/generate\/v4/);
+    await pressMacOption(page, 'Dead', 'KeyE');
+    await expect(page).toHaveURL(/\/generate\/v7/);
+  });
+
+  test('Option+N으로 UUID 생성', async ({ page }) => {
+    await page.goto('/generate/v4');
+    const uuidDisplay = page.locator('[data-testid="uuid-display"]');
+    await expect(uuidDisplay).toHaveText(/[0-9a-f]{8}-[0-9a-f]{4}-4/);
+    await page.waitForLoadState('networkidle');
+    const firstUuid = await uuidDisplay.textContent();
+    await pressMacOption(page, 'Dead', 'KeyN');
+    await expect(uuidDisplay).not.toHaveText(firstUuid ?? '');
+  });
+});
+
 test.describe('Browser Navigation', () => {
   test.beforeEach(async ({}, testInfo) => {
     test.skip(testInfo.project.name === 'mobile', 'Desktop tests only');
