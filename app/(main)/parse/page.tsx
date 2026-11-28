@@ -17,5 +17,5 @@ const UuidParser = dynamic(
 );
 
 export default function ParsePage() {
-  return <UuidParser />;
+  return <UuidParser lang="en" />;
 }

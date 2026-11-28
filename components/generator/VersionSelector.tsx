@@ -2,6 +2,8 @@
 
 import { memo } from 'react';
 import type { SupportedUuidVersion } from '@/types/uuid';
+import type { Locale } from '@/lib/i18n';
+import { getTranslations } from '@/lib/i18n/translations';
 
 interface Version {
   id: SupportedUuidVersion;
@@ -19,11 +21,13 @@ const VERSIONS: (Version & { shortcut: string })[] = [
 interface VersionSelectorProps {
   selected: SupportedUuidVersion;
   onChange: (version: SupportedUuidVersion) => void;
+  lang?: Locale;
 }
 
-export const VersionSelector = memo(function VersionSelector({ selected, onChange }: VersionSelectorProps) {
+export const VersionSelector = memo(function VersionSelector({ selected, onChange, lang = 'en' }: VersionSelectorProps) {
+  const t = getTranslations(lang);
   return (
-    <div role="radiogroup" aria-label="UUID 버전 선택" className="flex gap-1.5 sm:gap-2 p-1 sm:p-1.5 -m-1 sm:-m-1.5">
+    <div role="radiogroup" aria-label={t.a11y.versionSelect} className="flex gap-1.5 sm:gap-2 p-1 sm:p-1.5 -m-1 sm:-m-1.5">
       {VERSIONS.map((version) => {
         const isSelected = selected === version.id;
         return (

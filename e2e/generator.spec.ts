@@ -67,7 +67,7 @@ test.describe('UUID Generator', () => {
     await context.grantPermissions(['clipboard-read', 'clipboard-write']);
 
     // Count를 5로 설정하여 여러 UUID 생성 (aria-label로 정확히 선택)
-    await page.click('[aria-label="UUID 생성 개수"]');
+    await page.click('[aria-label="Number of UUIDs to generate"]');
     await page.click('[role="option"]:has-text("5")');
 
     // 생성

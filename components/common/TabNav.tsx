@@ -29,7 +29,7 @@ export function TabNav({ activeTab, lang = 'en' }: TabNavProps) {
   const t = getTranslations(lang as 'en' | 'ko');
 
   return (
-    <div role="tablist" aria-label="UUID 도구 선택" className="flex border-b border-border-subtle -mx-1 px-1">
+    <div role="tablist" aria-label={t.a11y.toolSelect} className="flex border-b border-border-subtle -mx-1 px-1">
       {TABS.map((tab) => (
         <Link
           key={tab.id}

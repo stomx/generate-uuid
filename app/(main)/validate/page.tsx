@@ -17,5 +17,5 @@ const UuidValidator = dynamic(
 );
 
 export default function ValidatePage() {
-  return <UuidValidator />;
+  return <UuidValidator lang="en" />;
 }

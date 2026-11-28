@@ -10,15 +10,19 @@ import {
   SelectValue,
 } from '@/components/ui/Select';
 import { Checkbox } from '@/components/ui/Checkbox';
+import type { Locale } from '@/lib/i18n';
+import { getTranslations } from '@/lib/i18n/translations';
 
 interface OptionsPanelProps {
   options: UuidOptions;
   onChange: (options: Partial<UuidOptions>) => void;
+  lang?: Locale;
 }
 
 const COUNT_OPTIONS = [1, 5, 10, 20, 50, 100];
 
-export const OptionsPanel = memo(function OptionsPanel({ options, onChange }: OptionsPanelProps) {
+export const OptionsPanel = memo(function OptionsPanel({ options, onChange, lang = 'en' }: OptionsPanelProps) {
+  const t = getTranslations(lang);
   return (
     <div className="flex items-center gap-x-4 sm:gap-x-6">
       {/* Count selector */}
@@ -30,7 +34,7 @@ export const OptionsPanel = memo(function OptionsPanel({ options, onChange }: Op
           value={String(options.count)}
           onValueChange={(value) => onChange({ count: Number(value) })}
         >
-          <SelectTrigger className="min-w-[50px] sm:min-w-[60px]" aria-label="UUID 생성 개수">
+          <SelectTrigger className="min-w-[50px] sm:min-w-[60px]" aria-label={t.a11y.uuidCount}>
             <SelectValue />
           </SelectTrigger>
           <SelectContent>

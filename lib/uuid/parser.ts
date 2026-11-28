@@ -2,6 +2,7 @@ import type { ParsedUuid, UuidVersion } from '@/types/uuid';
 import { validateUuid } from './validator';
 import { extractV1Timestamp, extractV1ClockSeq, extractV1Node } from './v1';
 import { extractV7Timestamp } from './v7';
+import { getTranslations, type Locale } from '@/lib/i18n/translations';
 
 /**
  * UUID 파싱
@@ -77,28 +78,29 @@ function parseV7(uuid: string, version: UuidVersion): ParsedUuid {
 }
 
 /**
- * 파싱 결과를 읽기 쉬운 형태로 포맷팅
+ * 파싱 결과를 읽기 쉬운 형태로 포맷팅 (이름·날짜 형식은 locale을 따름)
  */
-export function formatParsedUuid(parsed: ParsedUuid): Record<string, string> {
+export function formatParsedUuid(parsed: ParsedUuid, locale: Locale = 'ko'): Record<string, string> {
+  const t = getTranslations(locale).parser;
   const result: Record<string, string> = {
-    버전: parsed.version.toUpperCase(),
+    [t.version]: parsed.version.toUpperCase(),
   };
 
   if (parsed.timestamp) {
-    result['타임스탬프'] = parsed.timestamp.toISOString();
-    result['생성 시간'] = formatLocalDateTime(parsed.timestamp);
+    result[t.timestamp] = parsed.timestamp.toISOString();
+    result[t.localTime] = formatLocalDateTime(parsed.timestamp, t.dateLocale);
   }
 
   if (parsed.clockSeq !== undefined) {
-    result['클럭 시퀀스'] = `${parsed.clockSeq} (0x${parsed.clockSeq.toString(16).padStart(4, '0')})`;
+    result[t.clockSeq] = `${parsed.clockSeq} (0x${parsed.clockSeq.toString(16).padStart(4, '0')})`;
   }
 
   if (parsed.node) {
-    result['노드 ID'] = formatNodeId(parsed.node);
+    result[t.nodeId] = formatNodeId(parsed.node, t.nodeRandom, t.nodeMac);
   }
 
   if (parsed.randomBits) {
-    result['랜덤 비트'] = parsed.randomBits;
+    result[t.randomBits] = parsed.randomBits;
   }
 
   return result;
@@ -107,7 +109,7 @@ export function formatParsedUuid(parsed: ParsedUuid): Record<string, string> {
 /**
  * 노드 ID를 MAC 주소 형식으로 포맷팅
  */
-function formatNodeId(node: string): string {
+function formatNodeId(node: string, randomLabel: string, macLabel: string): string {
   // 유효성 검증: 노드 ID는 12자리 16진수여야 함
   if (!node || node.length < 2) {
     return node || '';
@@ -117,20 +119,20 @@ function formatNodeId(node: string): string {
   const firstByte = parseInt(node.slice(0, 2), 16);
   // NaN 체크 추가
   const isRandom = !isNaN(firstByte) && (firstByte & 0x01) === 1;
-  return `${formatted} ${isRandom ? '(랜덤)' : '(MAC)'}`;
+  return `${formatted} (${isRandom ? randomLabel : macLabel})`;
 }
 
 /**
  * 로컬 날짜/시간 포맷팅
  */
-function formatLocalDateTime(date: Date): string {
-  return date.toLocaleString('ko-KR', {
+function formatLocalDateTime(date: Date, dateLocale: string): string {
+  return date.toLocaleString(dateLocale, {
     year: 'numeric',
     month: '2-digit',
     day: '2-digit',
     hour: '2-digit',
     minute: '2-digit',
     second: '2-digit',
-    hour12: false,
+    hourCycle: 'h23', // en-US의 hour12: false는 자정을 24시로 표시
   });
 }

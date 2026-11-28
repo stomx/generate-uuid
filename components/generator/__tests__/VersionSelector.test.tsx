@@ -119,9 +119,15 @@ describe('VersionSelector', () => {
 
   describe('접근성', () => {
     it('radiogroup에 aria-label이 있어야 함', () => {
-      render(<VersionSelector selected="v4" onChange={mockOnChange} />);
+      render(<VersionSelector selected="v4" onChange={mockOnChange} lang="ko" />);
 
       expect(screen.getByRole('radiogroup')).toHaveAttribute('aria-label', 'UUID 버전 선택');
+    });
+
+    it('영어 페이지에서는 영어 aria-label이어야 함', () => {
+      render(<VersionSelector selected="v4" onChange={mockOnChange} lang="en" />);
+
+      expect(screen.getByRole('radiogroup')).toHaveAttribute('aria-label', 'Select UUID version');
     });
   });
 });

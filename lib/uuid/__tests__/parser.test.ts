@@ -200,3 +200,35 @@ describe('formatParsedUuid', () => {
     expect(formattedRandom['노드 ID']).toContain('(랜덤)');
   });
 });
+
+describe('formatParsedUuid (영어)', () => {
+  const hasKorean = (text: string) => /[가-힣]/.test(text);
+
+  it('영어 이름과 en-US 날짜 형식으로 포맷팅해야 함', () => {
+    const parsed = {
+      version: 'v1' as const,
+      timestamp: new Date('2024-01-15T10:30:00Z'),
+      clockSeq: 180,
+      node: '01c04fd430c8',
+    };
+
+    const formatted = formatParsedUuid(parsed, 'en');
+
+    expect(Object.keys(formatted)).toEqual(['Version', 'Timestamp', 'Local Time', 'Clock Sequence', 'Node ID']);
+    expect(formatted['Node ID']).toContain('(random)');
+    expect(formatted['Local Time']).toMatch(/^\d{2}\/\d{2}\/2024, \d{2}:\d{2}:\d{2}$/);
+    Object.entries(formatted).forEach(([key, value]) => {
+      expect(hasKorean(key)).toBe(false);
+      expect(hasKorean(value)).toBe(false);
+    });
+  });
+
+  it('v4 랜덤 비트를 영어 이름으로 포맷팅해야 함', () => {
+    const formatted = formatParsedUuid(
+      { version: 'v4' as const, randomBits: '550e8400e29b[v]1d4[var]16446655440000' },
+      'en'
+    );
+    expect(formatted['Random Bits']).toBeDefined();
+  });
+});
+

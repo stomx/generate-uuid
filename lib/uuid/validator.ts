@@ -42,6 +42,7 @@ export function validateUuid(input: string): ValidationResult {
     errors.push({
       code: ValidationErrorCode.INVALID_LENGTH,
       message: `UUID는 32개의 16진수 문자여야 합니다. (현재: ${hex.length}개)`,
+      params: { count: hex.length },
     });
     return createResult(errors);
   }
@@ -88,6 +89,7 @@ export function validateUuid(input: string): ValidationResult {
     errors.push({
       code: ValidationErrorCode.INVALID_VERSION,
       message: `유효하지 않은 UUID 버전입니다. (버전 비트: ${versionNibble})`,
+      params: { version: versionNibble },
     });
     return createResult(errors, normalized);
   }
@@ -100,6 +102,7 @@ export function validateUuid(input: string): ValidationResult {
     errors.push({
       code: ValidationErrorCode.INVALID_VARIANT,
       message: `RFC4122 variant가 아닙니다. (${variant || 'Unknown'})`,
+      params: { variant: variant || 'Unknown' },
     });
     return createResult(errors, normalized, version, variant);
   }

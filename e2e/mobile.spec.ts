@@ -66,7 +66,7 @@ test.describe('Mobile', () => {
 
   test('모바일에서 옵션 패널이 작동해야 함', async ({ page }) => {
     // Count combobox 클릭 (aria-label로 정확히 선택)
-    const countSelect = page.locator('[aria-label="UUID 생성 개수"]');
+    const countSelect = page.locator('[aria-label="Number of UUIDs to generate"]');
     await countSelect.click();
 
     // 옵션 선택

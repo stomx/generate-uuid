@@ -174,7 +174,7 @@ test.describe('Mac Option Shortcuts (e.code)', () => {
 
   test('Option+2·3·1로 탭 이동', async ({ page }) => {
     await page.goto('/generate/v7');
-    await expect(page.locator('#panel-generator')).toBeVisible();
+    await expect(page.locator('[data-testid="uuid-display"]')).toHaveText(/[0-9a-f]{8}-/);
     await pressMacOption(page, '™', 'Digit2');
     await expect(page).toHaveURL(/\/validate/);
     await pressMacOption(page, '£', 'Digit3');
@@ -185,7 +185,7 @@ test.describe('Mac Option Shortcuts (e.code)', () => {
 
   test('Option+Q·W·E로 버전 변경', async ({ page }) => {
     await page.goto('/generate/v7');
-    await expect(page.locator('#panel-generator')).toBeVisible();
+    await expect(page.locator('[data-testid="uuid-display"]')).toHaveText(/[0-9a-f]{8}-/);
     await pressMacOption(page, 'œ', 'KeyQ');
     await expect(page).toHaveURL(/\/generate\/v1/);
     await pressMacOption(page, '∑', 'KeyW');

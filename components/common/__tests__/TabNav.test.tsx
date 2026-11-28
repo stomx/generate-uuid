@@ -17,6 +17,14 @@ describe('TabNav', () => {
     expect(screen.getByRole('tablist')).toBeInTheDocument();
   });
 
+  it('tablist aria-label이 페이지 언어를 따라야 함', () => {
+    const { unmount } = render(<TabNav activeTab="generator" lang="en" />);
+    expect(screen.getByRole('tablist')).toHaveAttribute('aria-label', 'Select UUID tool');
+    unmount();
+    render(<TabNav activeTab="generator" lang="ko" />);
+    expect(screen.getByRole('tablist')).toHaveAttribute('aria-label', 'UUID 도구 선택');
+  });
+
   it('각 탭에 role="tab"이 있어야 함', () => {
     render(<TabNav activeTab="generator" />);
 

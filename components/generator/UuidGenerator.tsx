@@ -140,7 +140,7 @@ export function UuidGenerator({ initialVersion, lang = 'en' }: UuidGeneratorProp
     <div className="flex flex-col gap-3 sm:gap-4">
       {/* Version Selector */}
       <div className="shrink-0">
-        <VersionSelector selected={version} onChange={handleVersionChange} />
+        <VersionSelector selected={version} onChange={handleVersionChange} lang={lang} />
       </div>
 
       {/* Controls: Options + Buttons */}
@@ -151,7 +151,7 @@ export function UuidGenerator({ initialVersion, lang = 'en' }: UuidGeneratorProp
             onClick={handleCopyAll}
             variant={copied ? 'primary' : 'secondary'}
             size="lg"
-            aria-label="UUID를 클립보드에 복사"
+            aria-label={t.a11y.copyToClipboard}
             className="flex-1 sm:flex-none"
           >
             <span className="inline-block sm:min-w-[90px]">
@@ -174,7 +174,7 @@ export function UuidGenerator({ initialVersion, lang = 'en' }: UuidGeneratorProp
           <span className="sm:hidden">GEN</span>
         </Button>
         {/* </div> */}
-        <OptionsPanel options={options} onChange={setOptions} />
+        <OptionsPanel options={options} onChange={setOptions} lang={lang} />
       </div>
 
       {/* UUID Output */}

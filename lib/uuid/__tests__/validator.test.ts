@@ -107,3 +107,23 @@ describe('UUID Validator', () => {
     });
   });
 });
+
+describe('검증 오류 params (화면 번역용)', () => {
+  it('길이 오류에 현재 길이를 담아야 함', () => {
+    const result = validateUuid('abc');
+    expect(result.errors[0].params).toEqual({ count: 3 });
+  });
+
+  it('버전 오류에 버전 비트를 담아야 함', () => {
+    const result = validateUuid('550e8400-e29b-01d4-a716-446655440000');
+    expect(result.errors[0].code).toBe(ValidationErrorCode.INVALID_VERSION);
+    expect(result.errors[0].params).toEqual({ version: 0 });
+  });
+
+  it('variant 오류에 variant를 담아야 함', () => {
+    const result = validateUuid('550e8400-e29b-41d4-0716-446655440000');
+    expect(result.errors[0].code).toBe(ValidationErrorCode.INVALID_VARIANT);
+    expect(result.errors[0].params).toEqual({ variant: 'NCS' });
+  });
+});
+

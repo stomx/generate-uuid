@@ -110,3 +110,28 @@ describe('UuidGenerator', () => {
     expect(screen.getByText('V7')).toBeInTheDocument();
   });
 });
+
+describe('UuidGenerator (영어 페이지)', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    localStorageMock.getItem.mockReturnValue(null);
+    __resetLocalStorageStores();
+  });
+
+  it('aria-label에 한국어가 없어야 함', async () => {
+    const { container } = render(<UuidGenerator lang="en" />);
+    await waitFor(() => {
+      expect(screen.getByTestId('uuid-display')).toBeInTheDocument();
+    });
+    container.querySelectorAll('[aria-label]').forEach((el) => {
+      expect(el.getAttribute('aria-label')).not.toMatch(/[가-힣]/);
+    });
+  });
+
+  it('한국어 페이지에서는 한국어 aria-label을 유지해야 함', () => {
+    render(<UuidGenerator lang="ko" />);
+    expect(screen.getByRole('radiogroup')).toHaveAttribute('aria-label', 'UUID 버전 선택');
+    expect(screen.getByLabelText('UUID 생성 개수')).toBeInTheDocument();
+  });
+});
+

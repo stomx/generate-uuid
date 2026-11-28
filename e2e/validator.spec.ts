@@ -102,7 +102,7 @@ test.describe('UUID Validator 히스토리', () => {
     await expect(panel.getByText('[1]')).toBeVisible();
 
     // Clear All 클릭
-    await panel.getByRole('button', { name: /clear/i }).click();
+    await panel.getByRole('button', { name: /^clear( all)?$/i }).click();
 
     // 히스토리 초기화됨
     await expect(panel.getByText('[0]')).toBeVisible();
@@ -119,7 +119,7 @@ test.describe('UUID Validator 히스토리', () => {
     await expect(panel.getByText('[1]')).toBeVisible();
 
     // [RM] 버튼 클릭
-    await panel.getByLabel('히스토리에서 삭제').click();
+    await panel.getByLabel('Remove from history').click();
 
     // 히스토리 비워짐
     await expect(panel.getByText('[0]')).toBeVisible();

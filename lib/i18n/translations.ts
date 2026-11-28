@@ -39,6 +39,12 @@ export interface Translations {
     uuidCopied: string;
     uuidIndexCopied: string;
     copyFailed: string;
+    copyToClipboard: string;
+    clearInput: string;
+    removeFromHistory: string;
+    uuidCount: string;
+    versionSelect: string;
+    toolSelect: string;
   };
 
   // Generator
@@ -61,6 +67,14 @@ export interface Translations {
     validMessage: string;
     invalidMessage: string;
     history: string;
+    inputLabel: string;
+    // 검증 오류 ({count}, {version}, {variant}는 값으로 바뀜)
+    errorLength: string;
+    errorHex: string;
+    errorHyphen: string;
+    errorVersion: string;
+    errorVariant: string;
+    errorFormat: string;
   };
 
   // Parser
@@ -73,6 +87,27 @@ export interface Translations {
     node: string;
     clockSeq: string;
     history: string;
+    inputLabel: string;
+    // 파싱 결과 이름
+    localTime: string;
+    nodeId: string;
+    randomBits: string;
+    nodeRandom: string;
+    nodeMac: string;
+    dateLocale: string;
+    // 오류·히스토리 ({version}은 값으로 바뀜)
+    invalidUuid: string;
+    unsupportedVersion: string;
+    parseError: string;
+    historyFailed: string;
+    historySucceeded: string;
+    // 지원 버전 안내
+    supportedV1Short: string;
+    supportedV1: string;
+    supportedV4Short: string;
+    supportedV4: string;
+    supportedV7: string;
+    supportedOthers: string;
   };
 
   // Status
@@ -145,6 +180,12 @@ export const translations: Record<Locale, Translations> = {
       uuidCopied: 'UUID copied to clipboard',
       uuidIndexCopied: 'UUID {index} copied',
       copyFailed: 'Copy failed. Please select and copy manually.',
+      copyToClipboard: 'Copy UUID to clipboard',
+      clearInput: 'Clear input',
+      removeFromHistory: 'Remove from history',
+      uuidCount: 'Number of UUIDs to generate',
+      versionSelect: 'Select UUID version',
+      toolSelect: 'Select UUID tool',
     },
     generator: {
       title: 'UUID Generator',
@@ -163,6 +204,13 @@ export const translations: Record<Locale, Translations> = {
       validMessage: 'Valid UUID',
       invalidMessage: 'Invalid UUID',
       history: 'History',
+      inputLabel: 'UUID to validate',
+      errorLength: 'UUID must be 32 hexadecimal characters. (current: {count})',
+      errorHex: 'Contains invalid characters.',
+      errorHyphen: 'Hyphens are in the wrong positions. (8-4-4-4-12 format)',
+      errorVersion: 'Invalid UUID version. (version bits: {version})',
+      errorVariant: 'Not the RFC4122 variant. ({variant})',
+      errorFormat: 'Invalid UUID format.',
     },
     parser: {
       title: 'UUID Parser',
@@ -173,6 +221,24 @@ export const translations: Record<Locale, Translations> = {
       node: 'Node',
       clockSeq: 'Clock Sequence',
       history: 'History',
+      inputLabel: 'UUID to parse',
+      localTime: 'Local Time',
+      nodeId: 'Node ID',
+      randomBits: 'Random Bits',
+      nodeRandom: 'random',
+      nodeMac: 'MAC',
+      dateLocale: 'en-US',
+      invalidUuid: 'Invalid UUID.',
+      unsupportedVersion: '{version} is not supported for parsing.',
+      parseError: 'Unable to parse UUID.',
+      historyFailed: 'Parse failed',
+      historySucceeded: 'Parsed',
+      supportedV1Short: 'Timestamp, node ID',
+      supportedV1: 'Extracts timestamp, clock sequence, node ID',
+      supportedV4Short: 'Shows random bits',
+      supportedV4: 'Shows random bits (no extractable info)',
+      supportedV7: 'Extracts Unix timestamp',
+      supportedOthers: 'v3, v5, v6, etc. - validation only',
     },
     status: {
       online: 'ONLINE',
@@ -264,6 +330,12 @@ export const translations: Record<Locale, Translations> = {
       uuidCopied: 'UUID가 클립보드에 복사되었습니다',
       uuidIndexCopied: 'UUID {index}이(가) 복사되었습니다',
       copyFailed: '복사에 실패했습니다. 직접 선택하여 복사해주세요.',
+      copyToClipboard: 'UUID를 클립보드에 복사',
+      clearInput: '입력 지우기',
+      removeFromHistory: '히스토리에서 삭제',
+      uuidCount: 'UUID 생성 개수',
+      versionSelect: 'UUID 버전 선택',
+      toolSelect: 'UUID 도구 선택',
     },
     generator: {
       title: 'UUID 생성기',
@@ -282,6 +354,13 @@ export const translations: Record<Locale, Translations> = {
       validMessage: '유효한 UUID',
       invalidMessage: '유효하지 않은 UUID',
       history: '히스토리',
+      inputLabel: '검증할 UUID 입력',
+      errorLength: 'UUID는 32개의 16진수 문자여야 합니다. (현재: {count}개)',
+      errorHex: '유효하지 않은 문자가 포함되어 있습니다.',
+      errorHyphen: '하이픈 위치가 올바르지 않습니다. (8-4-4-4-12 형식)',
+      errorVersion: '유효하지 않은 UUID 버전입니다. (버전 비트: {version})',
+      errorVariant: 'RFC4122 variant가 아닙니다. ({variant})',
+      errorFormat: '올바르지 않은 UUID 형식입니다.',
     },
     parser: {
       title: 'UUID 파서',
@@ -292,6 +371,24 @@ export const translations: Record<Locale, Translations> = {
       node: '노드',
       clockSeq: '클럭 시퀀스',
       history: '히스토리',
+      inputLabel: '파싱할 UUID 입력',
+      localTime: '생성 시간',
+      nodeId: '노드 ID',
+      randomBits: '랜덤 비트',
+      nodeRandom: '랜덤',
+      nodeMac: 'MAC',
+      dateLocale: 'ko-KR',
+      invalidUuid: '유효하지 않은 UUID입니다.',
+      unsupportedVersion: '{version} 버전은 파싱을 지원하지 않습니다.',
+      parseError: 'UUID를 파싱할 수 없습니다.',
+      historyFailed: '파싱 실패',
+      historySucceeded: '파싱 성공',
+      supportedV1Short: '타임스탬프, 노드 ID',
+      supportedV1: '타임스탬프, 클럭 시퀀스, 노드 ID 추출',
+      supportedV4Short: '랜덤 비트 표시',
+      supportedV4: '랜덤 비트 표시 (추출 가능한 정보 없음)',
+      supportedV7: 'Unix 타임스탬프 추출',
+      supportedOthers: 'v3, v5, v6 등 - 검증만 가능',
     },
     status: {
       online: '온라인',

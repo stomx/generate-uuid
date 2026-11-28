@@ -7,7 +7,10 @@ import { Card } from '@/components/ui/Card';
 import { validateUuid } from '@/lib/uuid';
 import { useSessionStorage } from '@/hooks';
 import { copyToClipboard } from '@/lib/utils/clipboard';
-import type { ValidationResult, ValidationHistoryItem } from '@/types/uuid';
+import type { ValidationResult, ValidationHistoryItem, ValidationError } from '@/types/uuid';
+import { ValidationErrorCode } from '@/types/uuid';
+import type { Locale } from '@/lib/i18n';
+import { getTranslations, type Translations } from '@/lib/i18n/translations';
 
 const MAX_HISTORY = 20;
 
@@ -40,7 +43,30 @@ const AcceptedFormatsCard = (
   </Card>
 );
 
-export function UuidValidator() {
+const ERROR_KEYS: Record<ValidationErrorCode, keyof Translations['validator']> = {
+  [ValidationErrorCode.INVALID_LENGTH]: 'errorLength',
+  [ValidationErrorCode.INVALID_HEX]: 'errorHex',
+  [ValidationErrorCode.INVALID_HYPHEN_POSITION]: 'errorHyphen',
+  [ValidationErrorCode.INVALID_VERSION]: 'errorVersion',
+  [ValidationErrorCode.INVALID_VARIANT]: 'errorVariant',
+  [ValidationErrorCode.INVALID_FORMAT]: 'errorFormat',
+};
+
+// 오류 코드를 페이지 언어로 표시 ({count} 등은 error.params 값으로 바꿈)
+function formatError(error: ValidationError, t: Translations['validator']): string {
+  const template = t[ERROR_KEYS[error.code]];
+  if (typeof template !== 'string') return error.message;
+  return template.replace(/\{(\w+)\}/g, (match, name: string) =>
+    error.params?.[name] !== undefined ? String(error.params[name]) : match
+  );
+}
+
+interface UuidValidatorProps {
+  lang?: Locale;
+}
+
+export function UuidValidator({ lang = 'en' }: UuidValidatorProps) {
+  const t = getTranslations(lang);
   const [input, setInput] = useState('');
   const [result, setResult] = useState<ValidationResult | null>(null);
   const [history, setHistory] = useSessionStorage<ValidationHistoryItem[]>('uuid-validation-history', []);
@@ -123,11 +149,11 @@ export function UuidValidator() {
           <Input
             ref={inputRef}
             data-testid="uuid-input"
-            placeholder="검증할 UUID를 입력하세요..."
+            placeholder={t.validator.placeholder}
             value={input}
             onChange={handleInputChange}
             onKeyDown={(e) => e.key === 'Enter' && handleValidate()}
-            aria-label="검증할 UUID 입력"
+            aria-label={t.validator.inputLabel}
             className="flex-1 text-sm sm:text-base"
           />
         </div>
@@ -136,7 +162,7 @@ export function UuidValidator() {
             <span className="hidden sm:inline">[ VALIDATE ]</span>
             <span className="sm:hidden">VALID</span>
           </Button>
-          <Button variant="ghost" onClick={handleClear} aria-label="입력 지우기" className="w-1/3">
+          <Button variant="ghost" onClick={handleClear} aria-label={t.a11y.clearInput} className="w-1/3">
             <span className="hidden sm:inline">[CLR]</span>
             <span className="sm:hidden">×</span>
           </Button>
@@ -165,7 +191,7 @@ export function UuidValidator() {
               {result.isValid ? '[VALID]' : '[INVALID]'}
             </span>
             <span className="text-text-secondary font-mono text-xs sm:text-sm">
-              {result.isValid ? '유효한 UUID' : '유효하지 않은 UUID'}
+              {result.isValid ? t.validator.validMessage : t.validator.invalidMessage}
             </span>
           </div>
 
@@ -209,7 +235,7 @@ export function UuidValidator() {
                 >
                   <span className="text-accent-red shrink-0">[ERR]</span>
                   <span className="text-text-primary">
-                    {error.message}
+                    {formatError(error, t.validator)}
                     {error.position !== undefined && (
                       <span className="text-text-muted ml-1 sm:ml-2 text-[10px] sm:text-xs">
                         @ pos {error.position}
@@ -277,7 +303,7 @@ export function UuidValidator() {
                       {item.result.isValid ? '[VALID]' : '[INVALID]'}
                     </span>
                     <span className="text-text-secondary font-mono text-[10px] sm:text-xs">
-                      {item.result.isValid ? '유효한 UUID' : '유효하지 않은 UUID'}
+                      {item.result.isValid ? t.validator.validMessage : t.validator.invalidMessage}
                     </span>
                   </div>
                   {/* 액션 버튼 */}
@@ -299,7 +325,7 @@ export function UuidValidator() {
                           : 'text-text-muted hover:text-text-primary'
                         }
                       `}
-                      aria-label="UUID 복사"
+                      aria-label={t.a11y.copyUuid}
                     >
                       {copiedId === item.id ? '[OK]' : '[CP]'}
                     </span>
@@ -313,7 +339,7 @@ export function UuidValidator() {
                         }
                       }}
                       className="px-1.5 py-0.5 font-mono text-[10px] sm:text-xs text-text-muted hover:text-accent-red transition-colors cursor-pointer"
-                      aria-label="히스토리에서 삭제"
+                      aria-label={t.a11y.removeFromHistory}
                     >
                       [RM]
                     </span>
@@ -370,7 +396,7 @@ export function UuidValidator() {
                       >
                         <span className="text-accent-red shrink-0">[ERR]</span>
                         <span className="text-text-primary">
-                          {error.message}
+                          {formatError(error, t.validator)}
                           {error.position !== undefined && (
                             <span className="text-text-muted ml-1 sm:ml-2 text-[9px] sm:text-[10px]">
                               @ pos {error.position}

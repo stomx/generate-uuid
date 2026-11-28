@@ -38,12 +38,12 @@ describe('UuidValidator', () => {
     __resetSessionStorageStores();
   });
   it('입력 필드가 렌더링되어야 함', () => {
-    render(<UuidValidator />);
+    render(<UuidValidator lang="ko" />);
     expect(screen.getByTestId('uuid-input')).toBeInTheDocument();
   });
 
   it('유효한 UUID 입력 후 검증 시 [VALID] 상태를 표시해야 함', async () => {
-    render(<UuidValidator />);
+    render(<UuidValidator lang="ko" />);
 
     const input = screen.getByTestId('uuid-input');
     fireEvent.change(input, {
@@ -59,7 +59,7 @@ describe('UuidValidator', () => {
   });
 
   it('유효하지 않은 UUID 입력 후 검증 시 [INVALID] 상태를 표시해야 함', async () => {
-    render(<UuidValidator />);
+    render(<UuidValidator lang="ko" />);
 
     const input = screen.getByTestId('uuid-input');
     fireEvent.change(input, {
@@ -74,7 +74,7 @@ describe('UuidValidator', () => {
   });
 
   it('v4 UUID의 버전을 올바르게 감지해야 함', async () => {
-    render(<UuidValidator />);
+    render(<UuidValidator lang="ko" />);
 
     const input = screen.getByTestId('uuid-input');
     fireEvent.change(input, {
@@ -89,7 +89,7 @@ describe('UuidValidator', () => {
   });
 
   it('v7 UUID의 버전을 올바르게 감지해야 함', async () => {
-    render(<UuidValidator />);
+    render(<UuidValidator lang="ko" />);
 
     const input = screen.getByTestId('uuid-input');
     // v7 UUID 예시
@@ -105,7 +105,7 @@ describe('UuidValidator', () => {
   });
 
   it('CLR 버튼 클릭 시 입력을 지워야 함', async () => {
-    render(<UuidValidator />);
+    render(<UuidValidator lang="ko" />);
 
     const input = screen.getByTestId('uuid-input');
     fireEvent.change(input, {
@@ -126,7 +126,7 @@ describe('UuidValidator', () => {
   });
 
   it('Enter 키로 검증을 실행해야 함', async () => {
-    render(<UuidValidator />);
+    render(<UuidValidator lang="ko" />);
 
     const input = screen.getByTestId('uuid-input');
 
@@ -150,7 +150,7 @@ describe('UuidValidator', () => {
   });
 
   it('허용되는 포맷 안내가 표시되어야 함', () => {
-    render(<UuidValidator />);
+    render(<UuidValidator lang="ko" />);
     expect(screen.getByText('// ACCEPTED_FORMATS')).toBeInTheDocument();
   });
 });
@@ -163,7 +163,7 @@ describe('UuidValidator 히스토리', () => {
   });
 
   it('검증 후 히스토리에 추가되어야 함', async () => {
-    render(<UuidValidator />);
+    render(<UuidValidator lang="ko" />);
 
     const input = screen.getByTestId('uuid-input');
     fireEvent.change(input, {
@@ -183,7 +183,7 @@ describe('UuidValidator 히스토리', () => {
   });
 
   it('히스토리 카운트가 표시되어야 함', async () => {
-    render(<UuidValidator />);
+    render(<UuidValidator lang="ko" />);
 
     // 초기 상태 - 빈 히스토리 (useSyncExternalStore 초기화 대기)
     await waitFor(() => {
@@ -203,7 +203,7 @@ describe('UuidValidator 히스토리', () => {
   });
 
   it('히스토리 Clear All 버튼이 동작해야 함', async () => {
-    render(<UuidValidator />);
+    render(<UuidValidator lang="ko" />);
 
     const input = screen.getByTestId('uuid-input');
     fireEvent.change(input, {
@@ -226,7 +226,7 @@ describe('UuidValidator 히스토리', () => {
   });
 
   it('히스토리 아이템 삭제([RM]) 버튼이 동작해야 함', async () => {
-    render(<UuidValidator />);
+    render(<UuidValidator lang="ko" />);
 
     const input = screen.getByTestId('uuid-input');
     fireEvent.change(input, {
@@ -248,14 +248,14 @@ describe('UuidValidator 히스토리', () => {
   });
 
   it('빈 히스토리 상태에서 Clear All 버튼이 비활성화되어야 함', () => {
-    render(<UuidValidator />);
+    render(<UuidValidator lang="ko" />);
 
     const clearAllBtn = screen.getByRole('button', { name: /clear/i });
     expect(clearAllBtn).toBeDisabled();
   });
 
   it('유효하지 않은 UUID도 히스토리에 추가되어야 함', async () => {
-    render(<UuidValidator />);
+    render(<UuidValidator lang="ko" />);
 
     const input = screen.getByTestId('uuid-input');
     fireEvent.change(input, {
@@ -270,3 +270,65 @@ describe('UuidValidator 히스토리', () => {
     });
   });
 });
+
+// 영어 페이지에 한국어가 남지 않았는지 (보이는 글자 + placeholder·aria-label)
+function expectNoKorean(container: HTMLElement) {
+  const korean = /[가-힣]/;
+  expect(container.textContent ?? '').not.toMatch(korean);
+  container.querySelectorAll('[placeholder], [aria-label]').forEach((el) => {
+    expect(el.getAttribute('placeholder') ?? '').not.toMatch(korean);
+    expect(el.getAttribute('aria-label') ?? '').not.toMatch(korean);
+  });
+}
+
+describe('UuidValidator (영어 페이지)', () => {
+  beforeEach(() => {
+    sessionStorageMock.clear();
+    vi.clearAllMocks();
+    __resetSessionStorageStores();
+  });
+
+  it.each([
+    '550e8400-e29b-41d4-a716-446655440000', // 유효
+    'abc', // 길이
+    '550e8400-e29b-41d4-a716-44665544000g', // 16진수
+    '550e840-0e29b-41d4-a716-446655440000', // 하이픈 위치
+    '550e8400-e29b-01d4-a716-446655440000', // 버전
+    '550e8400-e29b-41d4-0716-446655440000', // variant
+  ])('%s 검증 결과와 히스토리에 한국어가 없어야 함', async (value) => {
+    const { container } = render(<UuidValidator lang="en" />);
+    const input = screen.getByTestId('uuid-input');
+    fireEvent.change(input, { target: { value } });
+    fireEvent.keyDown(input, { key: 'Enter' });
+
+    await waitFor(() => {
+      expect(screen.getByTestId('validation-result')).toBeInTheDocument();
+    });
+    expectNoKorean(container);
+  });
+
+  it('유효한 UUID에 영어 안내를 표시해야 함', async () => {
+    render(<UuidValidator lang="en" />);
+    const input = screen.getByTestId('uuid-input');
+    fireEvent.change(input, { target: { value: '550e8400-e29b-41d4-a716-446655440000' } });
+    fireEvent.keyDown(input, { key: 'Enter' });
+
+    await waitFor(() => {
+      expect(screen.getByTestId('validation-result')).toHaveTextContent('Valid UUID');
+    });
+  });
+
+  it('길이 오류를 영어로 표시해야 함', async () => {
+    render(<UuidValidator lang="en" />);
+    const input = screen.getByTestId('uuid-input');
+    fireEvent.change(input, { target: { value: 'abc' } });
+    fireEvent.keyDown(input, { key: 'Enter' });
+
+    await waitFor(() => {
+      expect(screen.getByTestId('validation-result')).toHaveTextContent(
+        'UUID must be 32 hexadecimal characters. (current: 3)'
+      );
+    });
+  });
+});
+

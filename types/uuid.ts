@@ -49,6 +49,7 @@ export interface ValidationError {
   code: ValidationErrorCode;
   message: string;
   position?: number;
+  params?: Record<string, string | number>; // 화면에서 번역할 때 쓰는 값
 }
 
 export interface ValidationResult {

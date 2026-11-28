@@ -8,11 +8,13 @@ import { parseUuid, formatParsedUuid, validateUuid } from '@/lib/uuid';
 import { useSessionStorage } from '@/hooks';
 import { copyToClipboard } from '@/lib/utils/clipboard';
 import type { ParseHistoryItem, ParsedUuid } from '@/types/uuid';
+import type { Locale } from '@/lib/i18n';
+import { getTranslations, type Translations } from '@/lib/i18n/translations';
 
 const MAX_HISTORY = 20;
 
-// 정적 JSX 호이스팅 (rendering-hoist-jsx)
-const SupportedVersionsCard = (
+// 지원 버전 안내 (언어별 문구)
+const SupportedVersionsCard = ({ t }: { t: Translations['parser'] }) => (
   <Card className="p-3 sm:p-4">
     <div className="flex items-center gap-2 mb-2 sm:mb-3">
       <span className="text-text-muted font-mono text-[10px] sm:text-xs">{'// SUPPORTED_VERSIONS'}</span>
@@ -23,8 +25,8 @@ const SupportedVersionsCard = (
           V1
         </span>
         <span className="text-text-secondary">
-          <span className="sm:hidden">타임스탬프, 노드 ID</span>
-          <span className="hidden sm:inline">타임스탬프, 클럭 시퀀스, 노드 ID 추출</span>
+          <span className="sm:hidden">{t.supportedV1Short}</span>
+          <span className="hidden sm:inline">{t.supportedV1}</span>
         </span>
       </div>
       <div className="flex items-start gap-2 sm:gap-3">
@@ -32,8 +34,8 @@ const SupportedVersionsCard = (
           V4
         </span>
         <span className="text-text-secondary">
-          <span className="sm:hidden">랜덤 비트 표시</span>
-          <span className="hidden sm:inline">랜덤 비트 표시 (추출 가능한 정보 없음)</span>
+          <span className="sm:hidden">{t.supportedV4Short}</span>
+          <span className="hidden sm:inline">{t.supportedV4}</span>
         </span>
       </div>
       <div className="flex items-start gap-2 sm:gap-3">
@@ -41,19 +43,24 @@ const SupportedVersionsCard = (
           V7
         </span>
         <span className="text-text-secondary">
-          Unix 타임스탬프 추출
+          {t.supportedV7}
         </span>
       </div>
       <div className="flex items-start gap-2 sm:gap-3 mt-2 sm:mt-3 pt-2 sm:pt-3 border-t border-border-subtle">
         <span className="text-text-muted">
-          v3, v5, v6 등 - 검증만 가능
+          {t.supportedOthers}
         </span>
       </div>
     </div>
   </Card>
 );
 
-export function UuidParser() {
+interface UuidParserProps {
+  lang?: Locale;
+}
+
+export function UuidParser({ lang = 'en' }: UuidParserProps) {
+  const t = getTranslations(lang);
   const [input, setInput] = useState('');
   const [formatted, setFormatted] = useState<Record<string, string> | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -128,7 +135,7 @@ export function UuidParser() {
     const validation = validateUuid(input);
 
     if (!validation.isValid) {
-      const errorMsg = '유효하지 않은 UUID입니다.';
+      const errorMsg = t.parser.invalidUuid;
       setError(errorMsg);
       setFormatted(null);
       addToHistory(input, null, null, errorMsg);
@@ -136,7 +143,7 @@ export function UuidParser() {
     }
 
     if (!validation.isSupported) {
-      const errorMsg = `${validation.version?.toUpperCase()} 버전은 파싱을 지원하지 않습니다.`;
+      const errorMsg = t.parser.unsupportedVersion.replace('{version}', validation.version?.toUpperCase() ?? '');
       setError(errorMsg);
       setFormatted(null);
       addToHistory(input, null, null, errorMsg);
@@ -146,17 +153,17 @@ export function UuidParser() {
     const result = parseUuid(input);
 
     if (result) {
-      const formattedResult = formatParsedUuid(result);
+      const formattedResult = formatParsedUuid(result, lang);
       setFormatted(formattedResult);
       setError(null);
       addToHistory(input, result, formattedResult, null);
     } else {
-      const errorMsg = 'UUID를 파싱할 수 없습니다.';
+      const errorMsg = t.parser.parseError;
       setError(errorMsg);
       setFormatted(null);
       addToHistory(input, null, null, errorMsg);
     }
-  }, [input, addToHistory]);
+  }, [input, addToHistory, t, lang]);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setInput(e.target.value);
@@ -181,11 +188,11 @@ export function UuidParser() {
         <div className="flex gap-2 p-1 -m-1">
           <Input
             ref={inputRef}
-            placeholder="파싱할 UUID를 입력하세요..."
+            placeholder={t.parser.placeholder}
             value={input}
             onChange={handleInputChange}
             onKeyDown={handleKeyDown}
-            aria-label="파싱할 UUID 입력"
+            aria-label={t.parser.inputLabel}
             className="flex-1 text-sm sm:text-base"
           />
         </div>
@@ -194,7 +201,7 @@ export function UuidParser() {
             <span className="hidden sm:inline">[ PARSE ]</span>
             <span className="sm:hidden">PARSE</span>
           </Button>
-          <Button variant="ghost" onClick={handleClear} aria-label="입력 지우기" className="w-1/3">
+          <Button variant="ghost" onClick={handleClear} aria-label={t.a11y.clearInput} className="w-1/3">
             <span className="hidden sm:inline">[CLR]</span>
             <span className="sm:hidden">×</span>
           </Button>
@@ -245,8 +252,8 @@ export function UuidParser() {
         </div>
       )}
 
-      {/* 지원 버전 안내 (호이스팅된 정적 JSX) */}
-      {SupportedVersionsCard}
+      {/* 지원 버전 안내 */}
+      <SupportedVersionsCard t={t.parser} />
 
       {/* 파싱 히스토리 */}
       <div className="mt-3 sm:mt-4">
@@ -299,7 +306,7 @@ export function UuidParser() {
                       {item.error ? '[ERROR]' : '[PARSED]'}
                     </span>
                     <span className="text-text-secondary font-mono text-[10px] sm:text-xs">
-                      {item.error ? '파싱 실패' : '파싱 성공'}
+                      {item.error ? t.parser.historyFailed : t.parser.historySucceeded}
                     </span>
                   </div>
                   {/* 액션 버튼 */}
@@ -321,7 +328,7 @@ export function UuidParser() {
                           : 'text-text-muted hover:text-text-primary'
                         }
                       `}
-                      aria-label="UUID 복사"
+                      aria-label={t.a11y.copyUuid}
                     >
                       {copiedId === item.id ? '[OK]' : '[CP]'}
                     </span>
@@ -335,7 +342,7 @@ export function UuidParser() {
                         }
                       }}
                       className="px-1.5 py-0.5 font-mono text-[10px] sm:text-xs text-text-muted hover:text-accent-red transition-colors cursor-pointer"
-                      aria-label="히스토리에서 삭제"
+                      aria-label={t.a11y.removeFromHistory}
                     >
                       [RM]
                     </span>
