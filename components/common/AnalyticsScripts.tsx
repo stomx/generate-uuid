@@ -44,7 +44,9 @@ function AnalyticsScriptsInner() {
 
   return (
     <>
-      {/* Google Tag Manager - lazyOnload로 초기 로드 성능 개선 */}
+      {/* Google Tag Manager - lazyOnload로 초기 로드 성능 개선
+          Microsoft Clarity는 GTM 컨테이너의 태그가 불러온다(코드에서 또 불러오면 이중 로드).
+          동의 모드 기본값은 <head>의 ConsentInit이 이보다 먼저 정한다. */}
       <Script
         id="gtm-init"
         strategy="lazyOnload"
@@ -64,32 +66,6 @@ function AnalyticsScriptsInner() {
         strategy="lazyOnload"
         dangerouslySetInnerHTML={{
           __html: `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-R1Y8SQSKY0');`,
-        }}
-      />
-
-      {/* Microsoft Clarity - 지연 로딩 */}
-      <Script
-        id="clarity-init"
-        strategy="lazyOnload"
-        dangerouslySetInnerHTML={{
-          __html: `
-            (function() {
-              var loaded = false;
-              function loadClarity() {
-                if (loaded) return;
-                loaded = true;
-                (function(c,l,a,r,i,t,y){
-                  c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
-                  t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
-                  y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
-                })(window, document, "clarity", "script", "v27j4cca2q");
-              }
-              setTimeout(loadClarity, 2000);
-              ['scroll', 'click', 'touchstart'].forEach(function(e) {
-                window.addEventListener(e, loadClarity, {once: true, passive: true});
-              });
-            })();
-          `,
         }}
       />
 

@@ -124,6 +124,17 @@ export interface Translations {
     generatorV7: string;
     validator: string;
     parser: string;
+    privacy: string;
+  };
+
+  // Cookie consent banner & footer
+  cookie: {
+    bannerLabel: string;
+    message: string;
+    privacy: string;
+    essentialOnly: string;
+    acceptAll: string;
+    settings: string;
   };
 
   // UUID Info Section
@@ -251,6 +262,15 @@ export const translations: Record<Locale, Translations> = {
       generatorV7: 'UUID v7 Generator - Time-Ordered',
       validator: 'UUID Validator - Format & Version Check',
       parser: 'UUID Parser - Timestamp Extraction',
+      privacy: 'Privacy Policy',
+    },
+    cookie: {
+      bannerLabel: 'Cookie notice',
+      message: 'We use cookies for analytics and ads.',
+      privacy: 'Privacy Policy',
+      essentialOnly: 'Essential only',
+      acceptAll: 'Accept all',
+      settings: 'Cookie Settings',
     },
     uuidInfo: {
       moreInfo: 'MORE INFO',
@@ -401,6 +421,15 @@ export const translations: Record<Locale, Translations> = {
       generatorV7: 'UUID v7 생성기 - 시간 순서',
       validator: 'UUID 검증기 - 형식 및 버전 확인',
       parser: 'UUID 파서 - 타임스탬프 추출',
+      privacy: '개인정보 처리방침',
+    },
+    cookie: {
+      bannerLabel: '쿠키 사용 안내',
+      message: '방문자 분석과 광고에 쿠키를 사용합니다.',
+      privacy: '개인정보 처리방침',
+      essentialOnly: '필수만 허용',
+      acceptAll: '모두 허용',
+      settings: '쿠키 설정',
     },
     uuidInfo: {
       moreInfo: '더 알아보기',

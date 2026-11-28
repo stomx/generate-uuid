@@ -4,7 +4,7 @@ import { useEffect, ReactNode } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { Card } from '@/components/ui/Card';
-import { TabNav, ThemeToggle, ErrorBoundary, LanguageSelect } from '@/components/common';
+import { TabNav, ThemeToggle, ErrorBoundary, LanguageSelect, openCookieSettings } from '@/components/common';
 import type { TabId } from '@/components/common';
 import { getTranslations } from '@/lib/i18n/translations';
 
@@ -17,6 +17,7 @@ function getActiveTab(pathname: string): TabId {
 function getPageTitleKey(pathname: string): keyof ReturnType<typeof getTranslations>['pageTitle'] {
   if (pathname.includes('/validate')) return 'validator';
   if (pathname.includes('/parse')) return 'parser';
+  if (pathname.includes('/privacy')) return 'privacy';
   if (pathname.includes('/v1')) return 'generatorV1';
   if (pathname.includes('/v4')) return 'generatorV4';
   return 'generatorV7';
@@ -126,7 +127,7 @@ export function LangLayoutClient({ children, lang }: { children: ReactNode; lang
             className="pt-3 sm:pt-4 text-center shrink-0 animate-fade-in"
             style={{ animationDelay: '200ms', animationFillMode: 'backwards' }}
           >
-            <div className="flex items-center justify-center gap-2 sm:gap-4 text-text-muted font-mono text-[10px] sm:text-xs">
+            <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 sm:gap-x-4 text-text-muted font-mono text-[10px] sm:text-xs">
               <span className="flex items-center gap-1.5 sm:gap-2">
                 <Link href={`${langPrefix}/generate/v1`} className="text-accent-cyan hover:underline">
                   v1
@@ -149,6 +150,21 @@ export function LangLayoutClient({ children, lang }: { children: ReactNode; lang
               >
                 RFC 9562
               </a>
+              <span className="text-text-muted/30">|</span>
+              <Link
+                href={`${langPrefix}/privacy`}
+                className="text-text-muted hover:text-accent-mint transition-colors underline underline-offset-2"
+              >
+                {t.cookie.privacy}
+              </Link>
+              <span className="text-text-muted/30">|</span>
+              <button
+                type="button"
+                onClick={openCookieSettings}
+                className="text-text-muted hover:text-accent-mint transition-colors underline underline-offset-2"
+              >
+                {t.cookie.settings}
+              </button>
             </div>
 
             <div className="hidden sm:flex mt-2 items-center justify-center gap-4 text-text-muted/50 font-mono text-[10px]">

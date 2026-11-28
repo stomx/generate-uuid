@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import type { Metadata } from 'next';
 import localFont from 'next/font/local';
-import { LangLayoutClient, StructuredData, AnalyticsScripts, GtmNoscript } from '@/components/common';
+import { LangLayoutClient, StructuredData, AnalyticsScripts, GtmNoscript, ConsentInit, CookieConsent } from '@/components/common';
 import '../globals.css';
 
 const geistSans = localFont({
@@ -96,6 +96,9 @@ export default function MainLayout({ children }: { children: ReactNode }) {
         <link rel="dns-prefetch" href="https://pagead2.googlesyndication.com" />
         <link rel="preconnect" href="https://pagead2.googlesyndication.com" crossOrigin="anonymous" />
 
+        {/* Google 동의 모드 기본값 (분석·광고 스크립트보다 먼저) */}
+        <ConsentInit />
+
         {/* Analytics Scripts (disabled on localhost, client-only) */}
         <AnalyticsScripts />
       </head>
@@ -104,6 +107,7 @@ export default function MainLayout({ children }: { children: ReactNode }) {
         <GtmNoscript />
         <StructuredData locale="en" />
         <LangLayoutClient lang="en">{children}</LangLayoutClient>
+        <CookieConsent lang="en" />
       </body>
     </html>
   );
