@@ -45,13 +45,13 @@ function AnalyticsScriptsInner() {
   return (
     <>
       {/* Google Tag Manager - lazyOnload로 초기 로드 성능 개선
-          Microsoft Clarity는 GTM 컨테이너의 태그가 불러온다(코드에서 또 불러오면 이중 로드).
-          동의 모드 기본값은 <head>의 ConsentInit이 이보다 먼저 정한다. */}
+          Microsoft Clarity는 GTM 컨테이너의 태그(동의 조건 없음)가 불러오므로, GTM은 분석 동의가 있을 때만 불러온다
+          (__whenAnalyticsAllowed: 유럽 밖은 기본 허용, 유럽·영국·스위스는 "모두 허용" 뒤. <head>의 ConsentInit이 정의). */}
       <Script
         id="gtm-init"
         strategy="lazyOnload"
         dangerouslySetInnerHTML={{
-          __html: `(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-WWD73RTG');`,
+          __html: `window.__whenAnalyticsAllowed&&window.__whenAnalyticsAllowed(function(){(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-WWD73RTG');});`,
         }}
       />
 
