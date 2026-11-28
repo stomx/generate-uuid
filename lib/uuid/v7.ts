@@ -1,72 +1,55 @@
 import { formatUuid } from './common';
 
-/**
- * 세션 ID (6바이트)
- * 사이트 로드 시 1회 생성되어 모든 v7 UUID에 포함됨
- * 다른 탭/사용자와의 충돌을 방지
- */
-let SESSION_ID: Uint8Array | null = null;
-
-function getSessionId(): Uint8Array {
-  if (!SESSION_ID) {
-    SESSION_ID = crypto.getRandomValues(new Uint8Array(6));
-  }
-  return SESSION_ID;
-}
-
-// 카운터 상태
+// 카운터 상태 (RFC 9562 6.2 Method 1: 12비트 고정 길이 카운터)
 let lastTimestamp = 0n;
 let counter = 0;
 const MAX_COUNTER = 0xfff; // 12비트
 
 /**
+ * 새 밀리초의 카운터 시작값: 무작위, 최상위 비트는 0 (RFC 9562 6.2 권고)
+ */
+function randomCounterStart(): number {
+  const r = crypto.getRandomValues(new Uint16Array(1));
+  return r[0] & 0x7ff;
+}
+
+/**
  * UUID v7 생성 (시간순 정렬 가능)
  *
- * 구조:
+ * 구조 (RFC 9562 5.7, 6.2 Method 1):
  * - 48비트 Unix 밀리초 타임스탬프
  * - 4비트 버전 (0111 = 7)
- * - 12비트 카운터 (같은 ms 내 순서 보장)
- * - 2비트 variant (10 = RFC4122)
- * - 48비트 세션 ID (충돌 방지)
- * - 14비트 랜덤
+ * - 12비트 카운터 rand_a (같은 ms 내 순서 보장, ms마다 무작위 시작)
+ * - 2비트 variant (10)
+ * - 62비트 rand_b (UUID마다 crypto.getRandomValues)
  */
 export function generateV7(): string {
   let now = BigInt(Date.now());
-  const sessionId = getSessionId();
 
   // 카운터 관리 (같은 ms 내 순서 보장)
-  if (now === lastTimestamp) {
+  if (now <= lastTimestamp) {
+    // 같은 ms 또는 시계 역행: 마지막 타임스탬프 유지하고 카운터 증가
+    now = lastTimestamp;
     counter++;
     if (counter > MAX_COUNTER) {
       // 오버플로우 시 타임스탬프 1ms 증가 (논리적 증가)
       now = lastTimestamp + 1n;
-      counter = 0;
-    }
-  } else if (now < lastTimestamp) {
-    // 시계 역행 시 마지막 타임스탬프 유지
-    now = lastTimestamp;
-    counter++;
-    if (counter > MAX_COUNTER) {
-      now = lastTimestamp + 1n;
-      counter = 0;
+      counter = randomCounterStart();
     }
   } else {
-    counter = 0;
+    counter = randomCounterStart();
   }
 
   lastTimestamp = now;
-  return formatV7(now, counter, sessionId);
+  return formatV7(now, counter);
 }
 
 /**
  * v7 UUID 바이트 배열 생성 및 포맷팅
  */
-function formatV7(
-  timestamp: bigint,
-  counter: number,
-  sessionId: Uint8Array
-): string {
-  const bytes = new Uint8Array(16);
+function formatV7(timestamp: bigint, counter: number): string {
+  // 8~15바이트(rand_b)는 매번 새 난수
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
 
   // timestamp (48 bits) - 상위 6바이트
   let ts = timestamp;
@@ -81,20 +64,8 @@ function formatV7(
   // counter low (8 bits)
   bytes[7] = counter & 0xff;
 
-  // variant (2 bits) + session ID 첫 6비트
-  bytes[8] = (sessionId[0] & 0x3f) | 0x80;
-
-  // session ID 나머지 (5 bytes)
-  bytes[9] = sessionId[1];
-  bytes[10] = sessionId[2];
-  bytes[11] = sessionId[3];
-  bytes[12] = sessionId[4];
-  bytes[13] = sessionId[5];
-
-  // 추가 랜덤 (2 bytes)
-  const extra = crypto.getRandomValues(new Uint8Array(2));
-  bytes[14] = extra[0];
-  bytes[15] = extra[1];
+  // variant (2 bits) + rand_b 상위 6비트
+  bytes[8] = (bytes[8] & 0x3f) | 0x80;
 
   return formatUuid(bytes);
 }
@@ -114,10 +85,9 @@ export function extractV7Timestamp(uuid: string): Date | null {
 }
 
 /**
- * 테스트용: 세션 ID 리셋
+ * 테스트용: 카운터 상태 리셋
  */
 export function resetSessionForTesting(): void {
-  SESSION_ID = null;
   lastTimestamp = 0n;
   counter = 0;
 }
